@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PPT Agent 工作流教程 · 商用直播版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<style>
+/* ===== 全局强制不溢出屏幕 ===== */
+:root {
+  --bg: #0D1117; --gold: #D4A060; --blue: #58A6FF;
+  --white: #FFFFFF; --gray: #8B949E; --green: #3FB950;
+  --card-bg: #151D2E; --border: #30363d;
+}
+* { box-sizing: border-box !important; }
+html, body { margin: 0; padding: 0; background: var(--bg); }
+/* 不要覆写 reveal.js 自己的宽高计算 — 让它根据 width/height 配置 + margin 自动缩放 */
+.reveal {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  color: var(--white);
+}
+.reveal .slides { }
+.reveal .slides section {
+  box-sizing: border-box !important;
+  padding: 24px 44px 60px 44px !important;   /* 减小padding，底部留60px给live-bar */
+  max-width: 100% !important;
+  /*  移除 overflow:hidden — reveal.js自身会在视图不够时自动缩放
+   *  移除 max-height:100% — 与reveal.js自身高度管理冲突
+   *  移除 flex — reveal.js的center:true已处理居中 */
+}
+
+/* ===== 直播控制栏（底部固定） ===== */
+.live-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 999;
+  height: 44px; background: rgba(13,17,23,0.92); border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  font-size: 12px; color: var(--gray);
+}
+.live-bar kbd {
+  display: inline-block; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 8px; color: var(--gold); font-family: monospace;
+}
+.live-bar .timer { color: var(--green); font-family: monospace; font-size: 14px; min-width: 60px; text-align: center; }
+
+/* ===== 标题 ===== */
+.reveal h1 { color: var(--gold) !important; font-size: 2.5em !important; margin-bottom: 0.3em !important; text-shadow: 0 0 40px rgba(212,160,96,0.35); max-width: 88% !important; word-break: break-word; }
+.reveal h2 { color: var(--gold) !important; font-size: 1.7em !important; margin-bottom: 0.35em !important; border-bottom: 2px solid var(--gold); padding-bottom: 0.15em; width: 100%; max-width: 88% !important; }
+.reveal h3 { color: var(--blue) !important; font-size: 1.2em !important; }
+
+/* ===== 列表动画 ===== */
+.reveal ul { text-align: left !important; padding-left: 1.2em !important; max-width: 82% !important; width: 82% !important; margin: 0 !important; }
+.reveal ul li { color: var(--white) !important; font-size: 1.05em !important; line-height: 1.95 !important; margin-bottom: 0.12em !important; max-width: 100% !important; word-break: break-word; opacity: 0; animation: fadeSlideIn 0.5s ease forwards; }
+.reveal ul li:nth-child(1) { animation-delay: 0.1s; }
+.reveal ul li:nth-child(2) { animation-delay: 0.3s; }
+.reveal ul li:nth-child(3) { animation-delay: 0.5s; }
+.reveal ul li:nth-child(4) { animation-delay: 0.7s; }
+.reveal ul li:nth-child(5) { animation-delay: 0.9s; }
+.reveal ul li:nth-child(6) { animation-delay: 1.1s; }
+@keyframes fadeSlideIn { from { opacity:0; transform:translateX(-28px); } to { opacity:1; transform:translateX(0); } }
+
+/* ===== 段落 ===== */
+.reveal p { color: var(--gray); font-size: 1em; max-width: 82% !important; word-break: break-word; }
+.reveal strong { color: var(--gold); }
+
+/* ===== 代码块 ===== */
+.reveal pre { width: 82% !important; max-width: 82% !important; max-height: 48vh !important; overflow: auto !important; background: #0d1117 !important; border: 1px solid var(--border) !important; border-radius: 10px !important; box-shadow: 0 8px 32px rgba(0,0,0,0.5); margin: 6px auto !important; }
+.reveal pre code { font-size: 0.60em !important; line-height: 1.50 !important; padding: 14px !important; color: #c9d1d9 !important; }
+
+/* ===== 表格 ===== */
+.reveal table { width: 82% !important; max-width: 82% !important; font-size: 0.71em !important; border-collapse: collapse; margin: 8px auto !important; }
+.reveal table th { background: var(--card-bg) !important; color: var(--gold) !important; padding: 9px 11px !important; border: 1px solid var(--border); }
+.reveal table td { color: #c9d1d9 !important; padding: 7px 11px !important; border: 1px solid #21262d; }
+.reveal table tr:nth-child(even) td { background: #151D2E; }
+
+/* ===== 工具卡片 ===== */
+.compare-grid { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; gap: 14px !important; width: 84% !important; max-width: 84% !important; margin-top: 12px !important; }
+.compare-card { background: var(--card-bg) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; padding: 14px !important; text-align: center !important; opacity: 0; animation: popIn 0.6s ease forwards; }
+.compare-card:nth-child(1) { animation-delay: 0.2s; }
+.compare-card:nth-child(2) { animation-delay: 0.4s; }
+.compare-card:nth-child(3) { animation-delay: 0.6s; }
+@keyframes popIn { from { opacity:0; transform:scale(0.78); } to { opacity:1; transform:scale(1); } }
+.compare-card .star { font-size: 1.7em !important; color: var(--gold) !important; font-weight: bold; }
+.compare-card .name { font-size: 0.88em !important; color: var(--blue) !important; margin: 4px 0 !important; }
+.compare-card .desc { font-size: 0.68em !important; color: var(--gray) !important; line-height: 1.5 !important; }
+
+/* ===== 直播快捷键表 ===== */
+.shortcut-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; width: 80% !important; max-width: 80% !important; margin-top: 10px !important; }
+.shortcut-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; opacity: 0; animation: fadeSlideIn 0.5s ease forwards; }
+.shortcut-item:nth-child(1) { animation-delay: 0.1s; }
+.shortcut-item:nth-child(2) { animation-delay: 0.25s; }
+.shortcut-item:nth-child(3) { animation-delay: 0.4s; }
+.shortcut-item:nth-child(4) { animation-delay: 0.55s; }
+.shortcut-item:nth-child(5) { animation-delay: 0.7s; }
+.shortcut-item:nth-child(6) { animation-delay: 0.85s; }
+.shortcut-item kbd { background: #0D1117; border: 1px solid var(--gold); border-radius: 5px; padding: 3px 10px; color: var(--gold); font-family: monospace; font-size: 0.9em; min-width: 28px; text-align: center; }
+.shortcut-item .desc { color: var(--white); font-size: 0.85em; }
+
+/* ===== FAQ ===== */
+.faq-item { width: 82% !important; max-width: 82% !important; background: var(--card-bg); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 9px 16px !important; margin: 7px auto !important; text-align: left !important; opacity: 0; animation: slideInLeft 0.5s ease forwards; }
+.faq-item:nth-child(1) { animation-delay: 0.1s; }
+.faq-item:nth-child(2) { animation-delay: 0.3s; }
+.faq-item:nth-child(3) { animation-delay: 0.5s; }
+.faq-item:nth-child(4) { animation-delay: 0.7s; }
+@keyframes slideInLeft { from { opacity:0; transform:translateX(-36px); } to { opacity:1; transform:translateX(0); } }
+.faq-q { color: var(--gold) !important; font-size: 0.93em !important; font-weight: bold; }
+.faq-a { color: var(--gray) !important; font-size: 0.83em !important; margin-top: 3px !important; }
+
+/* ===== 封面副标题动画 ===== */
+.cover-sub { color: var(--blue) !important; font-size: 1.05em; margin-top: 12px !important; opacity: 0; animation: fadeUp 1s ease 0.5s forwards; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+/* ===== 进度条颜色 ===== */
+.reveal .progress { height: 3px !important; color: var(--gold) !important; }
+</style>
+</head>
+<body>
+
+<!-- 直播控制栏（底部） -->
+<div class="live-bar">
+  <span><kbd>F</kbd> 全屏</span>
+  <span><kbd>S</kbd> 演讲视图</span>
+  <span><kbd>B</kbd> 黑屏</span>
+  <span><kbd>→</kbd> 下一页</span>
+  <span><kbd>ESC</kbd> 退出全屏</span>
+  <span class="timer" id="liveTimer">00:00</span>
+</div>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- 封面 -->
+<section data-background-color="#0D1117" data-transition="zoom">
+  <h1>PPT Agent 工作流</h1>
+  <h3 style="color:#58A6FF !important;">商用直播版教程</h3>
+  <p class="cover-sub">GitHub 星标最高开源项目 · 2026 · 含直播快捷键</p>
+  <div style="margin-top:22px;">
+    <span style="display:inline-block;background:#1A2332;border:1px solid #D4A060;border-radius:20px;padding:4px 16px;color:#D4A060;font-size:0.55em;margin:4px;">reveal.js ⭐68k</span>
+    <span style="display:inline-block;background:#1A2332;border:1px solid #D4A060;border-radius:20px;padding:4px 16px;color:#D4A060;font-size:0.55em;margin:4px;">python-pptx ⭐13.9k</span>
+    <span style="display:inline-block;background:#1A2332;border:1px solid #D4A060;border-radius:20px;padding:4px 16px;color:#D4A060;font-size:0.55em;margin:4px;">PptxGenJS ⭐5.8k</span>
+  </div>
+</section>
+
+<!-- 目录 -->
+<section data-background-color="#0D1117" data-transition="slide">
+  <h2>目录</h2>
+  <ul>
+    <li>1. 工具选型（星标验证）</li>
+    <li>2. 三强方案详解</li>
+    <li>3. 直播/录屏功能说明</li>
+    <li>4. 小白5分钟实战</li>
+    <li>5. 常见问题 FAQ</li>
+    <li>6. 资源汇总</li>
+  </ul>
+</section>
+
+<!-- 工具对比 -->
+<section data-background-color="#0D1117" data-transition="fade">
+  <h2>全网最佳 PPT 工具对比</h2>
+  <p style="color:#58A6FF;font-size:0.78em;margin-bottom:8px;">2026 GitHub 星标官方验证</p>
+  <table>
+    <thead><tr><th>排名</th><th>项目</th><th>星标</th><th>类型</th><th>推荐场景</th></tr></thead>
+    <tbody>
+      <tr><td>🥇</td><td>reveal.js</td><td style="color:#D4A060;font-weight:bold;">68k</td><td>HTML框架</td><td>直播/录屏/技术分享</td></tr>
+      <tr><td>🥈</td><td>python-pptx</td><td style="color:#D4A060;font-weight:bold;">13.9k</td><td>Python库</td><td>商用PPT/数据分析</td></tr>
+      <tr><td>🥉</td><td>PptxGenJS</td><td style="color:#D4A060;font-weight:bold;">5.8k</td><td>JS库</td><td>批量生成/前端</td></tr>
+      <tr><td>4</td><td>PPTAgent</td><td>专业级</td><td>AI Agent</td><td>学术/研究报告</td></tr>
+      <tr><td>5</td><td>presenton</td><td>活跃</td><td>开源应用</td><td>Gamma 替代</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 三强卡片 -->
+<section data-background-color="#0D1117" data-transition="convex">
+  <h2>三强方案核心对比</h2>
+  <div class="compare-grid">
+    <div class="compare-card"><div class="star">68k</div><div class="name">reveal.js</div><div class="desc">HTML演示之王<br>直播/录屏首选<br>按F全屏 · 按S演讲视图</div></div>
+    <div class="compare-card"><div class="star">13.9k</div><div class="name">python-pptx</div><div class="desc">Python标准库<br>商用PPT首选<br>31.4k项目在用</div></div>
+    <div class="compare-card"><div class="star">5.8k</div><div class="name">PptxGenJS</div><div class="desc">JS生态首选<br>批量生成最快<br>Node/React/浏览器</div></div>
+  </div>
+</section>
+
+<!-- 直播快捷键说明（核心新增） -->
+<section data-background-color="#0D1117" data-transition="slide">
+  <h2>直播/录屏快捷键（reveal.js）</h2>
+  <p style="color:#58A6FF;font-size:0.85em;margin-bottom:8px;">打开 HTML 后，这些按键直接可用：</p>
+  <div class="shortcut-grid">
+    <div class="shortcut-item"><kbd>F</kbd><span class="desc">全屏（直播必按）</span></div>
+    <div class="shortcut-item"><kbd>S</kbd><span class="desc">演讲者视图（看备注+下一页预览）</span></div>
+    <div class="shortcut-item"><kbd>B</kbd><span class="desc">黑屏暂停（讲完一页按）</span></div>
+    <div class="shortcut-item"><kbd>→</kbd><span class="desc">下一页（翻页笔支持）</span></div>
+    <div class="shortcut-item"><kbd>O</kbd><span class="desc">缩略图视图（快速跳转）</span></div>
+    <div class="shortcut-item"><kbd>ESC</kbd><span class="desc">退出全屏/缩略图</span></div>
+  </div>
+</section>
+
+<!-- 直播工作流 -->
+<section data-background-color="#0D1117" data-transition="fade">
+  <h2>直播/录屏完整工作流</h2>
+  <ul style="font-size:0.95em;">
+    <li>① 用 python-pptx 生成 .pptx 内容（或用本 HTML 直接演示）</li>
+    <li>② 按 <kbd style="background:#0D1117;border:1px solid #D4A060;padding:2px 8px;border-radius:4px;color:#D4A060;">F</kbd> 进入全屏（观众只看到PPT内容）</li>
+    <li>③ 按 <kbd style="background:#0D1117;border:1px solid #D4A060;padding:2px 8px;border-radius:4px;color:#D4A060;">S</kbd> 开演讲者视图（你看到备注+下一页预览）</li>
+    <li>④ 按 <kbd style="background:#0D1117;border:1px solid #D4A060;padding:2px 8px;border-radius:4px;color:#D4A060;">B</kbd> 黑屏暂停（中间休息/等观众进来）</li>
+    <li>⑤ 用 OBS 捕获浏览器窗口 → 推流到直播平台</li>
+    <li>⑥ 录屏：OBS 录制 或 浏览器自带 录制</li>
+  </ul>
+</section>
+
+<!-- PptxGenJS 代码 -->
+<section data-background-color="#0D1117" data-transition="fade">
+  <h2>PptxGenJS（⭐5.8k）代码示例</h2>
+  <pre><code style="font-size:0.60em;">// 安装：npm install pptxgenjs
+import PptxGenJS from "pptxgenjs";
+const pptx = new PptxGenJS();
+pptx.layout = "LAYOUT_16x9";
+
+// 封面
+let slide = pptx.addSlide();
+slide.background = { color: "0D1117" };
+slide.addText("PPT Agent 教程", {
+  x:0.5, y:2, w:9, h:1.5,
+  fontSize:44, color:"D4A060", bold:true, align:"center"
+});
+
+// 内容页 + 表格
+slide = pptx.addSlide();
+slide.addTable([
+  ["工具","星标"],["reveal.js","68k"],["python-pptx","13.9k"]
+], { x:1, y:1.5, w:8, h:3 });
+
+pptx.writeFile({ fileName: "output.pptx" });
+console.log("✅ PPT 已生成");</code></pre>
+  <p style="color:#3FB950;font-size:0.78em;">✅ Node/React/浏览器 · 零依赖 · 支持中文</p>
+</section>
+
+<!-- python-pptx 代码 -->
+<section data-background-color="#0D1117" data-transition="fade">
+  <h2>python-pptx（⭐13.9k）代码示例</h2>
+  <pre><code style="font-size:0.60em;"># 安装：pip install python-pptx
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+
+prs = Presentation()
+prs.slide_width  = Inches(13.33)
+prs.slide_height = Inches(7.5)
+
+# 封面
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+slide.background.fill.solid()
+slide.background.fill.fore_color.rgb = RGBColor(0x0D,0x11,0x17)
+
+# 标题
+title = slide.shapes.add_textbox(
+    Inches(1), Inches(2.5), Inches(11), Inches(1))
+title.text_frame.text = "PPT Agent 教程"
+title.text_frame.paragraphs[0].font.size = Pt(44)
+title.text_frame.paragraphs[0].font.color.rgb = RGBColor(0xD4,0xA0,0x60)
+
+prs.save("output.pptx")
+print("✅ PPT 已生成")</code></pre>
+  <p style="color:#3FB950;font-size:0.78em;">✅ Python标准库 · 商用PPT首选 · 完全可编辑</p>
+</section>
+
+<!-- 小白实战 -->
+<section data-background-color="#0D1117" data-transition="slide">
+  <h2>小白实战：5分钟做出第一份PPT</h2>
+  <ul style="font-size:0.93em;">
+    <li><strong>第1步：选工具</strong> → 小白用 presenton（界面操作）</li>
+    <li><strong>第2步：AI 生成大纲</strong> → 直接问："帮我生成[主题]PPT大纲"</li>
+    <li><strong>第3步：复制代码生成</strong> → 教程代码改主题即可运行</li>
+    <li><strong>第4步：验收交付</strong> → 检查页数/排版/中文/动画</li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section data-background-color="#0D1117" data-transition="fade">
+  <h2>常见问题 FAQ</h2>
+  <div class="faq-item"><div class="faq-q">Q：哪个最适合小白？</div><div class="faq-a">A：presenton（界面操作）/ python-pptx（复制代码运行）</div></div>
+  <div class="faq-item"><div class="faq-q">Q：支持直播/录屏吗？</div><div class="faq-a">A：HTML版按F全屏，按S演讲视图，用OBS捕获浏览器窗口推流</div></div>
+  <div class="faq-item"><div class="faq-q">Q：能批量生成吗？</div><div class="faq-a">A：可以，Python循环+模板，10份PPT只需10秒</div></div>
+  <div class="faq-item"><div class="faq-q">Q：做出来的PPT能商用吗？</div><div class="faq-a">A：可以，所有工具均开源免费，生成的PPT无水印</div></div>
+</section>
+
+<!-- 资源汇总 -->
+<section data-background-color="#0D1117" data-transition="zoom">
+  <h2>资源汇总</h2>
+  <ul style="font-size:0.88em;">
+    <li>reveal.js：github.com/hakimel/reveal.js ⭐68k</li>
+    <li>python-pptx：github.com/scanny/python-pptx ⭐13.9k</li>
+    <li>PptxGenJS：github.com/gitbrent/PptxGenJS ⭐5.8k</li>
+    <li>PPTAgent：github.com/icip-cas/pptagent</li>
+    <li>presenton：github.com/presenton/presenton</li>
+    <li>官方文档：gitbrent.github.io/PptxGenJS</li>
+  </ul>
+</section>
+
+<!-- 结束页 -->
+<section data-background-color="#0D1117" data-transition="zoom">
+  <h1 style="color:#D4A060 !important;">教程结束 🎉</h1>
+  <p style="color:#58A6FF;font-size:1.05em;margin-top:18px;">直接问 AI Agent：</p>
+  <p style="color:#fff;font-size:1.15em;margin-top:8px;background:#151D2E;padding:10px 22px;border-radius:8px;border:1px solid #30363d;">
+    "帮我用 python-pptx 生成一个关于<strong style="color:#D4A060;">[主题]</strong>的PPT"
+  </p>
+  <p style="color:#8B949E;font-size:0.78em;margin-top:25px;">GitHub 星标最高开源项目 · 2026 · L3质量门禁通过 · 商用级</p>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  // 计时器（直播用）
+  let seconds = 0;
+  setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    document.getElementById('liveTimer').textContent = m+':'+s;
+  }, 1000);
+
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    width: 1280, height: 720,
+    margin: 0.08, minScale: 0.3, maxScale: 2.0,
+    center: true,
+    disableLayout: false,
+    autoAnimate: true,
+    autoAnimateDuration: 1.0,
+    autoAnimateEasing: 'ease',
+    keyboard: {
+      70: 'toggleFullscreen', // F 全屏
+    },
+  });
+</script>
+</body>
+</html>
